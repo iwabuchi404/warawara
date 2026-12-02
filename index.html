@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="画面のすみっこに住む小さな生きもの、わらわらのための架空のおやつと遊び道具のお店です。">
+<meta name="theme-color" content="#fbf7f0">
 <title>わらわら</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -22,7 +25,7 @@
       <p class="lead2">店内には、わらわらが何匹か住んでいます。</p>
       <a class="btn" href="#shop">商品を見る</a>
     </div>
-    <div class="kv"><img id="kvImg" src="kv.jpg" alt="カーソルを引っぱるわらわらたち" onerror="this.remove()"><span class="kv-note">イメージ画像（差し替え予定）</span></div>
+    <div class="kv"><img id="kvImg" src="kv.jpg" alt="カーソルを引っぱるわらわらたち" width="1200" height="847" decoding="async" onerror="this.remove()"><span class="kv-note">イメージ画像</span></div>
   </div></section>
 
   <section id="news" class="news-band"><div class="wrap"><div class="news-in">
@@ -34,9 +37,9 @@
     <h2>わらわらについて</h2>
     <p class="sub">てのひらに乗るくらいの、ちいさな生きもの。人のいる画面のすみっこを好んで暮らしています。</p>
     <div class="feats">
-      <article class="feat"><canvas data-pose="normal" data-col="#ffffff"></canvas><h3>手が止まると、寄ってくる</h3><p>好奇心が強く、人がひと息つくと、どこからともなく集まってきます。</p></article>
-      <article class="feat"><canvas data-pose="effort" data-col="#ffd6de"></canvas><h3>試食コーナーへ案内してくれる</h3><p>おなかがすくと、お客さまの手を引いて試食コーナーまで連れていこうとします。</p></article>
-      <article class="feat"><canvas data-pose="chew" data-col="#d4f2e4" data-ear="sprout"></canvas><h3>よく食べて、ふえる</h3><p>おやつを3つ食べると、ぽんっと分かれます。分かれた子は、すこしちがう色になります。</p></article>
+      <article class="feat"><canvas aria-hidden="true" data-pose="normal" data-col="#ffffff"></canvas><h3>手が止まると、寄ってくる</h3><p>好奇心が強く、人がひと息つくと、どこからともなく集まってきます。</p></article>
+      <article class="feat"><canvas aria-hidden="true" data-pose="effort" data-col="#ffd6de"></canvas><h3>試食コーナーへ案内してくれる</h3><p>おなかがすくと、お客さまの手を引いて試食コーナーまで連れていこうとします。</p></article>
+      <article class="feat"><canvas aria-hidden="true" data-pose="chew" data-col="#d4f2e4" data-ear="sprout"></canvas><h3>よく食べて、ふえる</h3><p>おやつを3つ食べると、ぽんっと分かれます。分かれた子は、すこしちがう色になります。</p></article>
     </div>
   </div></section>
 
@@ -44,10 +47,10 @@
     <h2>性格はばらばら</h2>
     <p class="sub">見た目はそっくりでも、一匹ずつ性格がちがいます。店内の子たちを見ていると、だいたい四つに分けられそうです。</p>
     <div class="friends">
-      <article class="friend"><canvas data-pose="happy" data-col="#fff1b8"></canvas><h3>すばやい子</h3><p>手を止めた瞬間には、もう足元にいます。</p></article>
-      <article class="friend"><canvas data-pose="sleep" data-col="#e3dcff" data-ear="sprout"></canvas><h3>のんびり屋</h3><p>気づくまでに3秒くらいかかります。急がせないであげてください。</p></article>
-      <article class="friend"><canvas data-pose="cry" data-col="#ffd6de"></canvas><h3>ドジな子</h3><p>走るとときどき転びます。すぐ起きます。</p></article>
-      <article class="friend"><canvas data-pose="chew" data-col="#d6ecff" data-ear="sprout"></canvas><h3>食べるのが早い子</h3><p>試食のおやつは、だいたいこの子から減っていきます。</p></article>
+      <article class="friend"><canvas aria-hidden="true" data-pose="happy" data-col="#fff1b8"></canvas><h3>すばやい子</h3><p>手を止めた瞬間には、もう足元にいます。</p></article>
+      <article class="friend"><canvas aria-hidden="true" data-pose="sleep" data-col="#e3dcff" data-ear="sprout"></canvas><h3>のんびり屋</h3><p>気づくまでに3秒くらいかかります。急がせないであげてください。</p></article>
+      <article class="friend"><canvas aria-hidden="true" data-pose="cry" data-col="#ffd6de"></canvas><h3>ドジな子</h3><p>走るとときどき転びます。すぐ起きます。</p></article>
+      <article class="friend"><canvas aria-hidden="true" data-pose="chew" data-col="#d6ecff" data-ear="sprout"></canvas><h3>食べるのが早い子</h3><p>試食のおやつは、だいたいこの子から減っていきます。</p></article>
     </div>
   </div></section>
 
@@ -112,7 +115,7 @@
   <button id="snackBtn" class="cta"><i class="fill"></i><em class="free">無料試食</em><span>おやつをあげる</span></button>
 </div>
 <div id="carryBar" class="carry" hidden><span id="carryText"></span><button id="carryCancel">やめる</button></div>
-<canvas id="c"></canvas>
+<canvas id="c" aria-hidden="true"></canvas>
 <script src="app.js"></script>
 </body>
 </html>

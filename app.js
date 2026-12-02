@@ -12,8 +12,8 @@ const normAng=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 let W=0,H=0,DPR=1,T=0,sx=0,sy=0,docW=0,docH=0;
 const mouse={x:0,y:0,inside:false,lastMove:-10,vx:0,vy:0,touch:false};
 const off={x:0,y:0};
-let buttons=[],snacks=[],parts=[],creatures=[];
-let mode='pull',modeT=0,snackCount=0,talkT=1,pulling=false;
+let snacks=[],parts=[],creatures=[];
+let mode='pull',modeT=0,talkT=1,pulling=false;
 let uid=0;
 let held=null,pending=null,coins=0,snackCD=0;
 const SNACK_CD=10,SPLIT_AT=3,MAX_CREATURES=60;
@@ -86,7 +86,7 @@ function hitCreature(p){
   p={x:p.x+sx,y:p.y+sy};
   let best=null,bd=1e9;
   for(const c of creatures){
-    if(c.state==='eaten'||c.state==='enter')continue;
+    if(c.state==='eaten')continue;
     const d=hyp(c.x-p.x,bodyY(c)-p.y);
     if(d<c.r*1.5&&d<bd){bd=d;best=c;}
   }
@@ -118,7 +118,7 @@ addEventListener('pointerup',pointerUp);
 addEventListener('pointercancel',()=>{pending=null;if(held)releaseHeld();downTarget=null;});
 document.documentElement.addEventListener('mouseleave',()=>{mouse.inside=false;pointerUp();});
 // 本物のカーソル位置で起きるクリックは止め、偽カーソル位置のクリックだけ通す
-addEventListener('click',e=>{if(e.isTrusted&&lastType==='mouse'){e.preventDefault();e.stopPropagation();}},true);
+addEventListener('click',e=>{if(e.isTrusted&&lastType==='mouse'&&e.detail!==0){e.preventDefault();e.stopPropagation();}},true);
 addEventListener('touchstart',e=>{
   const t=e.touches[0],p={x:t.clientX,y:t.clientY};
   if(carry&&!e.target.closest('#carryCancel')){e.preventDefault();return;}
@@ -161,19 +161,12 @@ function pressSnack(byCreature){
     if(c.state==='grab'||c.state==='approach'){c.state='eat';c.eatPhase='go';c.snack=null;c.vz=150;c.sqv=-5;}
   }
 }
-// 画面の外から走ってくる（ショップで買ったときに使う）
-function callCreature(){
-  const left=Math.random()<0.5;
-  const c=makeCreature(left?-30:W+30,rand(120,H-40));
-  c.state='enter';c.face=left?1:-1;c.greeted=false;
-  c.tx=left?rand(60,220):W-rand(60,220);c.ty=c.y;
-  creatures.push(c);
-}
 function split(c){
   if(!newsFlags.split){newsFlags.split=true;setTimeout(()=>addNews('お知らせ','店内で、はじめてわらわらが分かれました。'),600);}
   c.food=0;c.r=c.r0;
   const n=makeCreature(c.x+8,c.y);
-  n.col=(o=>o[(Math.random()*o.length)|0])(PALETTE.filter(x=>x!==c.col));n.ear=Math.random()<0.1?(c.ear==='round'?'sprout':'round'):c.ear;n.acc=null; // 10%で親と違う頭の子n.r0=n.r=c.r0*rand(0.92,1.04);n.fullT=c.fullT;
+  n.col=(o=>o[(Math.random()*o.length)|0])(PALETTE.filter(x=>x!==c.col));n.ear=Math.random()<0.1?(c.ear==='round'?'sprout':'round'):c.ear;n.acc=null; // 10%で親と違う頭の子
+  n.r0=n.r=c.r0*rand(0.92,1.04);n.fullT=c.fullT;
   c.x-=8;c.vx=-90;n.vx=90;c.vz=n.vz=210;c.sqv=-7;n.sqv=-7;
   n.bubble={text:'ぽんっ',t:0.9};
   for(let i=0;i<5;i++)addP('spark',c.x,bodyY(c),{vx:rand(-90,90),vy:rand(-120,-30),max:0.6});
@@ -364,11 +357,6 @@ function updCreature(c,dt,cp,idle,gi,gn,tgt){
         if(Math.random()<0.5)c.bubble={text:'たのしかった',t:1};
       }
       break;}
-    case 'enter':{ // 画面の外から走ってくる
-      const d=walkTo(c,c.tx,c.ty,c.speed,dt);
-      if(!c.greeted&&c.x>12&&c.x<W-12){c.greeted=true;c.bubble={text:'きたよ',t:1.2};}
-      if(d<8){c.state='wander';c.t=rand(1,2);}
-      break;}
     case 'approach':{
       if(!canPull){release(c);break;}
       const off=c.y<sy-30||c.y>sy+H+30; // 画面外にいる子は急いで来る
@@ -455,7 +443,7 @@ function updCreature(c,dt,cp,idle,gi,gn,tgt){
       if(c.eatPhase==='chew'){ // ほっぺをふくらませて、もぐもぐ
         c.vx*=0.8;c.vy*=0.8;c.eatT-=dt;
         if(c.eatT<=0){
-          c.eatPhase='go';snackCount++;c.happyT=1.4;c.vz=170;c.sqv=-7;c.fullT=rand(8,14);
+          c.eatPhase='go';c.happyT=1.4;c.vz=170;c.sqv=-7;c.fullT=rand(8,14);
           addP('heart',c.x,bodyY(c)-c.r,{vy:-45,max:1.1});
           c.state='wander';c.t=rand(0.8,1.8);c.tx=c.x;c.ty=c.y;
           c.food+=SNACK_VALUE[c.snackKind]||1;
@@ -507,10 +495,10 @@ function updCreature(c,dt,cp,idle,gi,gn,tgt){
   if(lx!==null){const dx=lx-c.x,dy=ly-bodyY(c),d=hyp(dx,dy)||1;tlx=dx/d;tly=dy/d;}
   else if(sp>10){tlx=c.vx/sp;tly=c.vy/sp*0.5;}
   c.lookX+=(tlx-c.lookX)*Math.min(1,dt*8);c.lookY+=(tly-c.lookY)*Math.min(1,dt*8);
-  if(!['tumble','enter','held','eaten'].includes(c.state)){c.x=clamp(c.x,12,docW-12);c.y=clamp(c.y,24,docH-8);}
+  if(!['tumble','held','eaten'].includes(c.state)){c.x=clamp(c.x,12,docW-12);c.y=clamp(c.y,24,docH-8);}
 }
 
-const NOSEP=new Set(['tumble','held','eaten','drop','enter','play']);
+const NOSEP=new Set(['tumble','held','eaten','drop','play']);
 function separate(){
   for(let i=0;i<creatures.length;i++){
     const a=creatures[i];if(NOSEP.has(a.state))continue;
@@ -993,7 +981,7 @@ function sizeCanvas(cnv){
 function buildShop(){
   for(const row of SHOP){
     const grid=document.querySelector(`.grid[data-cat="${row.cat}"]`);if(!grid||grid.childElementCount)continue;
-    grid.innerHTML=row.items.map(it=>`<article class="prod"><canvas class="pimg" data-item="${it.id}"></canvas>
+    grid.innerHTML=row.items.map(it=>`<article class="prod"><canvas class="pimg" data-item="${it.id}" aria-hidden="true"></canvas>
       <div class="pbody"><h4>${it.name}</h4><p>${DESC[it.id]}</p>
       <div class="pfoot"><span class="price"><i class="coin"></i>${it.price}</span><button class="buy" data-buy="${it.id}">かう</button></div></div></article>`).join('');
   }
@@ -1002,7 +990,7 @@ function buildShop(){
 const poseC={};
 function drawPose(cnv){
   const {c2,w,h}=sizeCanvas(cnv);
-  const key=cnv.dataset.pose+cnv.dataset.col+(cnv.dataset.acc||'');
+  const key=cnv.dataset.pose+cnv.dataset.col+(cnv.dataset.acc||'')+(cnv.dataset.ear||'');
   let d=poseC[key];
   if(!d){d=poseC[key]=makeCreature(0,0);d.col=cnv.dataset.col||'#ffffff';d.ear=cnv.dataset.ear||'round';d.acc=cnv.dataset.acc||null;d.forceEx=cnv.dataset.pose;d.lookY=0.2;}
   d.r=d.r0=Math.min(w,h)*0.26;d.x=w/2;d.y=h/2+d.r*1.05;d.biteN=2;d.bites=3;
@@ -1085,11 +1073,31 @@ const DOCS={
  contact:['お問い合わせ',`<p>申し訳ありません。当店にはお問い合わせ窓口がありません。</p><p>店内のわらわらに話しかけていただいても、お返事はできません。</p><p>おなかがすいている子でしたら、試食コーナーまで案内してくれます。</p>`]
 };
 const docEl=document.getElementById('doc');
-function openDoc(k){const d=DOCS[k];if(!d)return;document.getElementById('docBody').innerHTML=`<h3 id="docTitle">${d[0]}</h3>`+d[1];docEl.hidden=false;docEl.querySelector('.doc-box').scrollTop=0;}
-function closeDoc(){docEl.hidden=true;}
-for(const a of document.querySelectorAll('[data-doc]'))a.addEventListener('click',e=>{e.preventDefault();openDoc(a.dataset.doc);});
+let lastDocTrigger=null;
+function openDoc(k,trigger){
+  const d=DOCS[k];if(!d)return;
+  lastDocTrigger=trigger||document.activeElement;
+  document.getElementById('docBody').innerHTML=`<h3 id="docTitle">${d[0]}</h3>`+d[1];
+  docEl.hidden=false;docEl.querySelector('.doc-box').scrollTop=0;
+  document.getElementById('docClose').focus();
+}
+function closeDoc(){
+  if(docEl.hidden)return;
+  docEl.hidden=true;
+  if(lastDocTrigger&&document.contains(lastDocTrigger))lastDocTrigger.focus();
+  lastDocTrigger=null;
+}
+for(const a of document.querySelectorAll('[data-doc]'))a.addEventListener('click',e=>{e.preventDefault();openDoc(a.dataset.doc,a);});
 document.getElementById('docClose').addEventListener('click',closeDoc);
 docEl.addEventListener('click',e=>{if(e.target===docEl)closeDoc();});
+docEl.addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;
+  const focusables=[...docEl.querySelectorAll('button,a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&!el.hidden);
+  if(!focusables.length)return;
+  const first=focusables[0],last=focusables[focusables.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDoc();});
 renderNews();
 layout();
@@ -1099,4 +1107,5 @@ function frame(now){
   update(dt);draw();
   requestAnimationFrame(frame);
 }
+document.documentElement.classList.add('js');
 requestAnimationFrame(frame);
