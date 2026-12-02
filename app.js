@@ -652,12 +652,12 @@ function drawBox(cp){
   ctx.fillStyle='rgba(255,255,255,0.35)';ctx.fillRect(x+w/2-9,ly+2,18,h*0.17-4);
   ctx.restore();
   // 看板：店のサービスとして見せる
-  const sw=Math.max(w+8,118),sx0=Math.max(6,x+w/2-sw/2),sy0=top-lift-h*0.17-44,scx=sx0+sw/2;
-  ctx.strokeStyle='#a07a55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+w/2,sy0+34);ctx.lineTo(x+w/2,top-lift-h*0.17);ctx.stroke();
-  rr(sx0,sy0,sw,36,9);ctx.fillStyle='#fffaf3';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.stroke();
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=INK;ctx.font=`bold 12px ${F}`;
-  ctx.fillText('わらわら買取',scx,sy0+12);
-  ctx.font=`10.5px ${F}`;ctx.fillStyle='#8a7b74';ctx.fillText('つまんで入れてね',scx,sy0+26);
+  const compact=w<100,sw=Math.max(w+8,compact?104:118),sh=compact?32:36,sx0=Math.max(6,x+w/2-sw/2),sy0=top-lift-h*0.17-(compact?38:44),scx=sx0+sw/2;
+  ctx.strokeStyle='#a07a55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+w/2,sy0+sh-2);ctx.lineTo(x+w/2,top-lift-h*0.17);ctx.stroke();
+  rr(sx0,sy0,sw,sh,9);ctx.fillStyle='#fffaf3';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=INK;ctx.font=`bold ${compact?11:12}px ${F}`;
+  ctx.fillText('わらわら買取',scx,sy0+(compact?11:12));
+  ctx.font=`${compact?9.5:10.5}px ${F}`;ctx.fillStyle='#77675f';ctx.fillText('つまんで入れてね',scx,sy0+(compact?23:26));
 }
 
 function drawSnack(s){
